@@ -6,17 +6,26 @@ import { Card } from '@/components/ui/card';
 import { ListRow } from '@/components/ui/list-row';
 import { PageHeader } from '@/components/ui/page-header';
 import { Spacing } from '@/constants/design';
-import { useBills } from '@/features/bills/hooks';
+import { subscriptionTotals, useBills } from '@/features/bills/hooks';
 import { useDocuments } from '@/features/documents/hooks';
 import { useHabitLogs, useHabits } from '@/features/habits/hooks';
+import { useLinks } from '@/features/links/hooks';
 import { useLoans } from '@/features/loans/hooks';
 import { useMonitors } from '@/features/monitor/hooks';
 import { useNotes } from '@/features/notes/hooks';
+import { useProfile } from '@/features/profile/use-profile';
 import { usePalette } from '@/hooks/use-palette';
+import { formatMoney } from '@/lib/money';
+import { usePreferences } from '@/lib/preferences';
 
 export default function ToolsScreen() {
   const palette = usePalette();
-  const { data: bills = [], refetch: refetchBills, isRefetching: billsRefreshing } = useBills();
+  const { hideBalances } = usePreferences();
+  const { data: profile } = useProfile();
+  const currency = profile?.currency || 'BDT';
+
+  const { data: allBills = [], refetch: refetchBills, isRefetching: billsRefreshing } = useBills();
+  const { data: links = [], refetch: refetchLinks } = useLinks();
   const { data: monitors = [], refetch: refetchMonitors } = useMonitors();
   const { data: notes = [], refetch: refetchNotes } = useNotes();
   const { data: loans = [], refetch: refetchLoans } = useLoans();
@@ -25,13 +34,32 @@ export default function ToolsScreen() {
   const { data: documents = [], refetch: refetchDocs } = useDocuments();
 
   const sevenDaysAhead = format(addDays(new Date(), 7), 'yyyy-MM-dd');
-  const billsDueCount = bills.filter((b) => b.next_due_date <= sevenDaysAhead).length;
+  const billsOnly = allBills.filter((b) => b.kind === 'bill');
+  const billsDueCount = billsOnly.filter(
+    (b) => b.status === 'active' && b.next_due_date <= sevenDaysAhead
+  ).length;
   const billsStatus =
-    bills.length === 0
+    billsOnly.length === 0
       ? 'No bills tracked'
       : billsDueCount > 0
         ? `${billsDueCount} bill${billsDueCount === 1 ? '' : 's'} due soon`
-        : `${bills.length} recurring bill${bills.length === 1 ? '' : 's'}`;
+        : `${billsOnly.length} recurring bill${billsOnly.length === 1 ? '' : 's'}`;
+
+  const subTotals = subscriptionTotals(allBills);
+  const subsStatus =
+    subTotals.activeCount === 0
+      ? 'No active subscriptions'
+      : hideBalances
+        ? `${subTotals.activeCount} active`
+        : `${subTotals.activeCount} active • ${formatMoney(subTotals.monthly, currency)}/mo`;
+
+  const unreadLinks = links.filter((l) => !l.is_read).length;
+  const linksStatus =
+    links.length === 0
+      ? 'No saved links'
+      : unreadLinks > 0
+        ? `${unreadLinks} unread • ${links.length} saved`
+        : `${links.length} saved`;
 
   const activeSites = monitors.filter((m) => m.active);
   const downSites = activeSites.filter((m) => m.last_status === 'down').length;
@@ -72,6 +100,7 @@ export default function ToolsScreen() {
 
   function handleRefresh() {
     refetchBills();
+    refetchLinks();
     refetchMonitors();
     refetchNotes();
     refetchLoans();
@@ -104,6 +133,26 @@ export default function ToolsScreen() {
               subtitle={billsStatus}
               showChevron
               onPress={() => router.push('/tools/bills')}
+            />
+            <ListRow
+              icon="card-outline"
+              iconColor={palette.accent}
+              iconBg={palette.accentSoft}
+              title="Subscriptions"
+              subtitle={subsStatus}
+              showDivider
+              showChevron
+              onPress={() => router.push('/tools/subscriptions')}
+            />
+            <ListRow
+              icon="bookmark-outline"
+              iconColor={palette.accent}
+              iconBg={palette.accentSoft}
+              title="Link saver"
+              subtitle={linksStatus}
+              showDivider
+              showChevron
+              onPress={() => router.push('/tools/links')}
             />
             <ListRow
               icon="pulse-outline"

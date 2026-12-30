@@ -16,7 +16,8 @@ export type OfflineTable =
   | 'loan_payments'
   | 'habits'
   | 'habit_logs'
-  | 'monitors';
+  | 'monitors'
+  | 'links';
 
 export type OfflineAction = 'insert' | 'update' | 'delete';
 
@@ -177,6 +178,8 @@ function queryKeyForTable(table: OfflineTable): string[][] {
       return [['habit-logs']];
     case 'monitors':
       return [['monitors']];
+    case 'links':
+      return [['links']];
   }
 }
 

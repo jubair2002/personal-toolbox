@@ -19,6 +19,7 @@ export async function exportUserDataAsJson(): Promise<void> {
     documents,
     monitors,
     incidents,
+    links,
   ] = await Promise.all([
     supabase.from('profiles').select('*'),
     supabase.from('accounts').select('*'),
@@ -34,6 +35,7 @@ export async function exportUserDataAsJson(): Promise<void> {
     supabase.from('documents').select('*'),
     supabase.from('monitors').select('*'),
     supabase.from('incidents').select('*'),
+    supabase.from('links').select('*'),
   ]);
 
   const payload = {
@@ -52,6 +54,7 @@ export async function exportUserDataAsJson(): Promise<void> {
     documents: documents.data ?? [],
     monitors: monitors.data ?? [],
     incidents: incidents.data ?? [],
+    links: links.data ?? [],
   };
 
   const stamp = new Date().toISOString().slice(0, 10);

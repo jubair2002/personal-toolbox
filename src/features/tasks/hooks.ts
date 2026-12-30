@@ -38,7 +38,7 @@ export function useTasks() {
 async function syncReminders(userId: string) {
   const [{ data: tasks }, { data: bills }, { data: profile }] = await Promise.all([
     supabase.from('tasks').select('*').is('done_at', null),
-    supabase.from('bills').select('*'),
+    supabase.from('bills').select('*').eq('status', 'active'),
     supabase.from('profiles').select('currency').eq('id', userId).maybeSingle(),
   ]);
   await rescheduleLocalReminders(tasks ?? [], bills ?? [], profile?.currency ?? 'BDT');

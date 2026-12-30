@@ -102,7 +102,9 @@ export default function HomeScreen() {
   );
 
   const sevenDaysAhead = format(addDays(new Date(), 7), 'yyyy-MM-dd');
-  const billsDueSoon = bills.filter((b) => b.next_due_date <= sevenDaysAhead);
+  const billsDueSoon = bills.filter(
+    (b) => b.status === 'active' && b.next_due_date <= sevenDaysAhead
+  );
   const sitesDown = monitors.filter((m) => m.active && m.last_status === 'down');
 
   const attentionCount = overdueTasks.length + billsDueSoon.length + sitesDown.length;
@@ -304,11 +306,17 @@ export default function HomeScreen() {
                     icon="receipt-outline"
                     iconColor={palette.warning}
                     iconBg={palette.warningSoft}
-                    title={`${billsDueSoon.length} bill${billsDueSoon.length === 1 ? '' : 's'} due soon`}
-                    subtitle="Due within 7 days"
+                    title={`${billsDueSoon.length} bill/sub${billsDueSoon.length === 1 ? '' : 's'} due soon`}
+                    subtitle="Active items due within 7 days"
                     showChevron
                     showDivider={overdueTasks.length > 0}
-                    onPress={() => router.push('/tools/bills')}
+                    onPress={() =>
+                      router.push(
+                        billsDueSoon.every((b) => b.kind === 'subscription')
+                          ? '/tools/subscriptions'
+                          : '/tools/bills'
+                      )
+                    }
                   />
                 ) : null}
                 {sitesDown.length > 0 ? (

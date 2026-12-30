@@ -30,7 +30,13 @@ export function PayBillModal({
   return (
     <SheetModal
       visible={visible}
-      title={bill ? `Pay ${bill.name}` : 'Pay bill'}
+      title={
+        bill
+          ? bill.kind === 'subscription'
+            ? `Mark paid: ${bill.name}`
+            : `Pay ${bill.name}`
+          : 'Pay bill'
+      }
       onClose={onClose}>
       {visible && bill ? (
         <PayBillForm

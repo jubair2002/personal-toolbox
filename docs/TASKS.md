@@ -252,3 +252,25 @@ Tracks progress against [Personal Toolbox App Implementation Plan.md](./Personal
 - [x] `npx expo lint`, `npx tsc --noEmit` and `npx expo-doctor` pass
 - [ ] Manual Expo Go final walkthrough: confirm no crash/blank screen in any form, balances match manual totals, second account cannot open files, background reminders arrive
 - [ ] Deferred release steps (user interactive CLI/dashboard): `eas login` + `eas init`, upload Firebase service account key via `eas credentials`, install `expo-dev-client` (optional for dev APK), build `preview` APK & test real push alerts, set up `toolbox-prod` *(Brevo SMTP + `{{ .Token }}` templates completed & verified!)*
+
+
+---
+
+## New Tools — Subscriptions & Link Saver
+
+### Subscriptions (reusing `public.bills`)
+- [x] Migration saved & applied: `supabase/migrations/20261230173500_add_subscriptions_to_bills.sql` (`kind`, `category`, `foreign_amount`, `foreign_currency`, `website_url`, `status`, `cancel_note`, `'weekly'` cycle, updated `pay_bill()` with weekly advance, `'Subscription: '` note prefix, and cancelled guard)
+- [x] Updated `src/types/database.ts`, `src/features/bills/hooks.ts` (cycle normalization helpers, `useSetBillStatus`, offline queue support), `src/features/bills/bill-modal.tsx`, `src/features/bills/pay-bill-modal.tsx`
+- [x] Created `src/app/tools/subscriptions.tsx` (Monthly/Yearly active totals, status filters, sorted by next renewal, Mark paid / Pause / Resume / Cancel / Delete with confirmation)
+- [x] Filtered `src/app/tools/bills.tsx` to `kind = 'bill'`, added Subscriptions row in `Tools`, updated Home `billsDueSoon` & `notifications.ts` to include active bills & subscriptions only (no duplicates, no reminders for paused/cancelled)
+- [x] Verified via rolled-back SQL test: yearly `1200` subscription → `pay_bill()` advances `+1 year` & records 1 `'Subscription: '` expense; weekly advances `+7 days`; cancelled blocked; 2nd user sees `0` rows
+
+### Link Saver (`public.links`)
+- [x] Migration saved & applied: `supabase/migrations/20261230173600_create_links.sql` (RLS, 4 own-row policies, explicit grants, URL `http`/`https` check constraint, indexes)
+- [x] Installed `expo-clipboard` (`npx expo install expo-clipboard`, SDK 58 Expo Go compatible)
+- [x] Added URL helper `src/lib/url.ts` (`normalizeHttpUrl` prepends `https://`, rejects non-`http(s)`, `extractDomain`, `fetchPageTitle` with 4s timeout)
+- [x] Created `src/features/links/hooks.ts` (with offline queue & optimistic updates), `src/features/links/link-modal.tsx` (Paste from clipboard, Fetch title, duplicate URL warning), `src/app/tools/links.tsx` (search, All/Unread/Favorites filters, open via `expo-web-browser` & mark read, copy, share, favorite, edit, delete with confirmation, CSV export)
+- [x] Added `links` to `src/lib/export.ts` (`exportUserDataAsJson`), `src/lib/offline-queue.ts`, `src/lib/query-cache.ts`, `src/app/tools/_layout.tsx`, and `src/app/(tabs)/tools.tsx`
+- [x] Verified via rolled-back SQL test: bad `javascript:` URL blocked, 2nd user sees `0` links
+- [x] Supabase `get_advisors` (`security` & `performance`): 0 warnings on new tables/RPCs, 0 unindexed FKs
+- [ ] Manual Expo Go test: test adding yearly `1200` subscription (shows `100/mo`), marking paid, pausing/cancelling, and adding/searching/opening/editing/deleting links (plus paste from clipboard & duplicate warning)

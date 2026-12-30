@@ -12,6 +12,8 @@ export default function ToolsLayout() {
         contentStyle: { backgroundColor: palette.background },
       }}>
       <Stack.Screen name="bills" />
+      <Stack.Screen name="subscriptions" />
+      <Stack.Screen name="links" />
       <Stack.Screen name="monitor/index" />
       <Stack.Screen name="monitor/[id]" />
       <Stack.Screen name="notes/index" />

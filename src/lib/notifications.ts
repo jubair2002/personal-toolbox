@@ -145,8 +145,9 @@ export async function rescheduleLocalReminders(
     scheduled += 1;
   }
 
-  // 2. Bill reminders
+  // 2. Bill & subscription reminders (active only, single query so no duplicates)
   for (const bill of bills) {
+    if (bill.status !== 'active') continue;
     const dueDate = new Date(`${bill.next_due_date}T09:00:00`);
     const remindAt = subDays(dueDate, bill.remind_days_before);
     const target = remindAt.getTime() > now + 5_000 ? remindAt : dueDate;
@@ -157,9 +158,11 @@ export async function rescheduleLocalReminders(
         ? `Due in ${bill.remind_days_before} day${bill.remind_days_before === 1 ? '' : 's'}`
         : 'Due today';
 
+    const titlePrefix = bill.kind === 'subscription' ? 'Subscription renewal' : 'Bill reminder';
+
     await Notifications.scheduleNotificationAsync({
       content: {
-        title: `Bill reminder: ${bill.name}`,
+        title: `${titlePrefix}: ${bill.name}`,
         body: `${formatMoney(bill.amount, currency)} — ${label}`,
         sound: 'default',
         ...ch,

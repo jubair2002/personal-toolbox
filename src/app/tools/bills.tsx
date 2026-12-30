@@ -32,7 +32,8 @@ export default function BillsToolScreen() {
   const { data: profile } = useProfile();
   const currency = profile?.currency || 'BDT';
 
-  const { data: bills = [], isLoading, error, refetch, isRefetching } = useBills();
+  const { data: allBills = [], isLoading, error, refetch, isRefetching } = useBills();
+  const bills = allBills.filter((b) => b.kind === 'bill');
   const { data: accounts = [] } = useAccounts();
   const { data: categories = [] } = useCategories();
 

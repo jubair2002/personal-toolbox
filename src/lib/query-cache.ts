@@ -16,6 +16,7 @@ const PERSISTED_ROOTS = new Set([
   'monitors',
   'incidents',
   'documents',
+  'links',
 ]);
 
 type CachedEntry = {
