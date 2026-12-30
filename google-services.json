@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "389483812332",
+    "project_id": "toolbox-30c5a",
+    "storage_bucket": "toolbox-30c5a.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:389483812332:android:fe0d9843eebaede8b25cc9",
+        "android_client_info": {
+          "package_name": "com.jubair.toolbox"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCrOupBRgxJzz-iNM5AvtVx05u3xQw1n-E"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
